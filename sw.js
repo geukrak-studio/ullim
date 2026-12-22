@@ -1,7 +1,7 @@
 // ===== 서비스 워커: 앱의 "창고지기" =====
 // 하는 일: 앱 파일을 폰·PC 안에 넣어 두었다가, 인터넷이 없어도 꺼내 줌 → 비행기 모드에서도 극락 울림이 열림
 // 파일을 고치면 아래 VERSION 숫자를 올려야 새 파일로 바뀜 (창고를 새로 채우라는 신호)
-const VERSION = "ullim-v1";
+const VERSION = "ullim-v2";   // v2: 아이폰 무음 스위치에서도 소리 나게
 const FILES = [
   "./", "index.html", "style.css", "app.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-32.png",

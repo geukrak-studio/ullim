@@ -47,10 +47,30 @@
   let room = null;              // 잔향 장치
   let bowlKind = 1;             // 고른 그릇 (기본: 가운데)
 
+  // 아이폰 문제: 옆면 무음(진동) 스위치가 켜져 있으면, 코드로 만든 소리(Web Audio)는 아예 안 들림
+  //   해결 ① 새 아이폰: "이건 음악처럼 재생하는 소리야"라고 알려 줌 (audioSession = playback)
+  //   해결 ② 예전 아이폰: 들리지 않는 조용한 소리 파일을 같이 틀어 두면, 아이폰이 "음악 재생 중"으로 바꿔서 무음 스위치를 무시함
+  let silence = null;                   // 조용한 소리 플레이어 (처음 한 번만 만듦)
+  function makeSilence() {              // 0.5초짜리 무음 WAV 파일을 코드로 만듦
+    const rate = 8000, n = rate / 2, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    const text = (o, s) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+    text(0, "RIFF"); v.setUint32(4, 36 + n, true); text(8, "WAVE"); text(12, "fmt ");
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    text(36, "data"); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);   // 128 = 소리 없음 (8비트 소리의 가운데 값)
+    const el = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+    el.loop = true;
+    el.setAttribute("playsinline", "");
+    return el;
+  }
   function unlockSound() {
     try {
-      if (!audio) audio = new AudioContext();
-      if (audio.state === "suspended") audio.resume();
+      if (navigator.audioSession) navigator.audioSession.type = "playback";   // 해결 ①
+      if (!silence) silence = makeSilence();
+      silence.play().catch(() => {});                                         // 해결 ②
+      if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state !== "running") audio.resume();   // 아이폰은 "suspended" 말고 "interrupted"(멈춤)일 때도 있음
     } catch (e) { audio = null; }   // 소리가 안 되는 환경이면 조용히 넘어감
   }
   function makeRoom() {         // 3초짜리 "법당 울림"을 잡음으로 만들어 냄
