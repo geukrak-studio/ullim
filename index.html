@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"> <!-- 한글이 깨지지 않게 하는 설정 -->
+<meta name="viewport" content="width=device-width, initial-scale=1"> <!-- 폰·탭에서도 화면에 맞게 -->
+<title>극락 울림</title>
+<meta name="claude:search" content="극락 울림: 싱잉볼을 처음 해 보는 사람도 시작 버튼 하나로 따라 하는 싱잉볼 명상 앱. 그릇이 울리면 소리가 사라질 때까지 듣고, 커졌다 작아지는 동그라미를 따라 숨 쉬고, 마지막에 다시 울림으로 마무리한다. 1분·3분·5분·계속, 그릇 소리 세 가지, 호흡 방법 세 가지(편안한 호흡, 4-7-8, 상자 호흡). 그릇을 눌러 언제든 울릴 수 있다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="style.css"> <!-- 옷 -->
+<!-- 앱으로 설치되게 하는 이름표·아이콘 (폰 홈 화면, PC 바탕화면) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#121417">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"> <!-- 아이폰 홈 화면 아이콘 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="극락 울림">
+</head>
+<body>
+  <!-- 1) 위쪽 앱 막대: [?] 쓰는 법 · 앱 이름 · [⚙] 소리·호흡 설정 (앱처럼 버튼은 위에, 내용은 눌렀을 때만 열림) -->
+  <header class="appbar">
+    <button id="helpBtn" class="icon" aria-label="싱잉볼 쓰는 법" title="쓰는 법">?</button>
+    <div class="title">
+      <h1>극락 울림</h1>
+      <p class="sub">내면을 울리는 싱잉볼</p>
+    </div>
+    <button id="setBtn" class="icon" aria-label="소리·호흡 설정" title="소리·호흡 설정">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- 2) 안내 글: 지금 무엇을 하면 되는지 한 줄로 -->
+    <p id="phase" class="phase">편하게 앉아요</p>
+    <p id="detail" class="detail">준비되면 시작을 눌러요</p>
+
+    <!-- 3) 가운데: 숨 동그라미 + 싱잉볼 (그릇은 언제든 눌러서 울릴 수 있음) -->
+    <div class="stageWrap">
+      <div id="circle" class="circle"></div>
+      <button id="bowl" class="bowl" aria-label="싱잉볼 울리기 (단축키 스페이스바)">
+        <svg viewBox="0 0 200 110" aria-hidden="true">
+          <defs>
+            <linearGradient id="brass" x1="0" x2="1">
+              <stop offset="0" stop-color="#6e4f22"/>
+              <stop offset=".35" stop-color="#d8b469"/>
+              <stop offset=".6" stop-color="#b38a3e"/>
+              <stop offset="1" stop-color="#5a3f18"/>
+            </linearGradient>
+            <linearGradient id="inside" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#3a2a12"/>
+              <stop offset="1" stop-color="#8a6a32"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 22 Q12 104 100 106 Q188 104 194 22 Z" fill="url(#brass)"/>  <!-- 그릇 몸통 -->
+          <ellipse cx="100" cy="22" rx="94" ry="16" fill="url(#inside)"/>       <!-- 그릇 안쪽 -->
+          <ellipse cx="100" cy="22" rx="94" ry="16" fill="none" stroke="#e9cf8f" stroke-width="3"/>  <!-- 테두리 -->
+        </svg>
+      </button>
+    </div>
+    <p id="count" class="count"></p>
+
+    <!-- 4) 시작 + 길이 -->
+    <!-- 진행 막대: 음악 플레이어처럼 지난 시간 ─── 전체 시간 (하는 중에만, 길이 고르기 자리에 나타남) -->
+    <div id="progress" class="progress" hidden>
+      <div class="bar"><span id="barFill"></span></div>
+      <div class="times"><span id="elapsed">0:00</span><span id="total">3:00</span></div>
+    </div>
+    <div class="lengths" role="group" aria-label="얼마나 할까요">
+      <button class="len" data-min="1">1분</button>
+      <button class="len on" data-min="3">3분</button>
+      <button class="len" data-min="5">5분</button>
+      <button class="len" data-min="0">계속</button>
+    </div>
+    <button id="startBtn" class="btn main">시작</button>
+    <!-- 앱으로 설치: 설치할 수 있는 곳(크롬·엣지·안드로이드)에서만 나타남 -->
+    <button id="installBtn" class="install" hidden>앱으로 설치하기</button>
+
+  </main>
+
+  <!-- 5) 쓰는 법 창 (? 버튼, 처음 왔을 때 한 번 저절로 열림) -->
+  <dialog id="helpDlg" aria-labelledby="helpTitle">
+    <!-- 초등학생도 한눈에: 큰 번호 + 짧은 말 세 줄 -->
+    <h2 id="helpTitle">이렇게 해요</h2>
+    <ol class="steps">
+      <li><span class="num">1</span><span><b>시작</b>을 눌러요</span></li>
+      <li><span class="num">2</span><span>"웅~" <b>소리</b>를 들어요</span></li>
+      <li><span class="num">3</span><span><b>동그라미</b>를 따라 숨 쉬어요<small>커지면 들이쉬고, 작아지면 내쉬어요</small></span></li>
+    </ol>
+      <button class="btn main close">알겠어요</button>
+  </dialog>
+
+  <!-- 6) 설정 창 (⚙ 버튼): 그릇 소리 · 호흡 방법 · 들숨 울림 -->
+  <dialog id="setDlg" aria-labelledby="setTitle">
+    <h2 id="setTitle">소리·호흡 고르기</h2>
+      <p class="label">그릇 소리 <small>(누르면 미리 들려요)</small></p>
+      <div class="opts" role="group" aria-label="그릇 소리">
+        <button class="opt" data-bowl="0">큰 그릇<small>깊고 낮게</small></button>
+        <button class="opt on" data-bowl="1">가운데 그릇<small>따뜻하게</small></button>
+        <button class="opt" data-bowl="2">작은 그릇<small>맑고 높게</small></button>
+      </div>
+      <p class="label">호흡 방법</p>
+      <div class="opts" role="group" aria-label="호흡 방법">
+        <button class="opt pat on" data-pat="calm">편안한 호흡<small>4초 들숨 · 6초 날숨</small></button>
+        <button class="opt pat" data-pat="sleep">4-7-8 호흡<small>잠들기 전에</small></button>
+        <button class="opt pat" data-pat="box">상자 호흡<small>4 · 4 · 4 · 4</small></button>
+      </div>
+      <label class="check"><input id="breathBell" type="checkbox" checked> 1분마다 작게 울리기</label>
+      <button class="btn main close">닫기</button>
+  </dialog>
+
+  <script src="app.js"></script> <!-- 두뇌 -->
+</body>
+</html>

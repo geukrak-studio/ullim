@@ -1,0 +1,132 @@
+/* ===== 색 정하기 (명상 타이머와 같은 단청 청록 + 아이보리 → 극락 스튜디오 느낌 통일) ===== */
+:root {
+  color-scheme: dark;
+  --bg: #121417;        /* 바탕: 아주 짙은 먹색 */
+  --ivory: #f5efe3;     /* 글자 */
+  --muted: #b9b2a5;     /* 흐린 글자 */
+  --accent: #4fd1b0;    /* 단청 청록 */
+  --line: rgb(245 239 227 / .16);
+}
+
+/* ===== 기본 ===== */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* 숨김 표시가 있으면 모양 설정보다 우선해서 숨김 */
+body {
+  margin: 0; min-height: 100vh; overflow-x: hidden; color: var(--ivory);
+  background: radial-gradient(ellipse at 50% 40%, #1f2a2a 0%, var(--bg) 60%);   /* 가운데가 살짝 밝은 은은한 빛 */
+  font: 17px/1.5 "Pretendard", system-ui, sans-serif;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* 1) 위쪽 앱 막대: 양쪽 끝에 동그란 아이콘 버튼, 가운데 이름 */
+.appbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 760px; margin: 0 auto; padding: 20px 20px 0; }
+.title { text-align: center; }
+h1 { margin: 0; font-size: 32px; line-height: 1.1; letter-spacing: .02em; }
+.sub { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.icon {
+  flex: none; width: 48px; height: 48px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 50%; background: rgb(245 239 227 / .04);
+  cursor: pointer; font-size: 20px; font-weight: 600; color: var(--muted);
+}
+.icon:hover { color: var(--ivory); border-color: var(--accent); }
+
+main { max-width: 560px; margin: 0 auto; padding: 20px 20px 48px; text-align: center; }
+
+/* 2) 안내 글: 지금 할 일은 크게, 설명은 작게 */
+.phase { margin: 12px 0 0; font-size: 28px; font-weight: 600; min-height: 42px; }
+.detail { margin: 4px 0 0; color: var(--muted); font-size: 16px; min-height: 48px; }
+
+/* 3) 숨 동그라미 + 싱잉볼 */
+.stageWrap { position: relative; width: min(320px, 78vw); aspect-ratio: 1; margin: 8px auto 0; display: grid; place-items: center; }
+/* 동그라미 크기는 두뇌가 숨 길이만큼 천천히 바꿈 (transition 시간을 그때그때 정함) */
+.circle {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgb(79 209 176 / .45), rgb(79 209 176 / .08) 70%);
+  box-shadow: 0 0 60px rgb(79 209 176 / .3);
+  transform: scale(.6); transition-property: transform; transition-timing-function: ease-in-out; transition-duration: 1.5s;
+}
+.bowl { position: relative; width: 52%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+.bowl svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 10px 14px rgb(0 0 0 / .5)); }
+/* 울릴 때: 그릇이 살짝 떨리고, 청록 물결이 퍼져 나감 */
+.bowl.hit svg { animation: shake .6s ease-out; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-2px); } 40% { transform: translateX(2px); }
+  60% { transform: translateX(-1px); } 80% { transform: translateX(1px); }
+}
+/* 소리 물결: 숨 동그라미와 같은 중심에서, 은은하게 빛나는 원 3겹이 차례로 퍼져 나감 (소리가 공기 속에 번지는 느낌) */
+.wave {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  border: 1.5px solid rgb(79 209 176 / .9);
+  box-shadow: 0 0 18px rgb(79 209 176 / .55), inset 0 0 18px rgb(79 209 176 / .35);   /* 안팎으로 번지는 빛 */
+  transform: scale(.45); opacity: 0;
+  animation: wave 5s cubic-bezier(.2, .6, .3, 1) forwards;   /* 처음엔 빠르게, 끝으로 갈수록 천천히 */
+}
+@keyframes wave {
+  0% { transform: scale(.45); opacity: 0; }
+  10% { opacity: .9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+/* 울리는 순간 숨 동그라미가 한 번 환해졌다가 천천히 돌아옴 */
+.circle.glow { animation: glow 2.5s ease-out; }
+@keyframes glow { 0% { filter: brightness(1.9); } 100% { filter: brightness(1); } }
+/* 시작 전에는 숨 동그라미를 흐리게 → 숨 쉴 때만 또렷하게 (소리 물결과 헷갈리지 않게) */
+.circle { opacity: .35; transition-property: transform, opacity; }
+.stageWrap.on .circle { opacity: 1; }
+.count { margin: 8px 0 0; font-size: 20px; color: var(--muted); min-height: 30px; font-variant-numeric: tabular-nums; }
+
+/* 4) 길이 + 시작 */
+.lengths { display: inline-flex; gap: 6px; margin-top: 8px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; }
+.len { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; cursor: pointer; color: var(--muted); }
+.len.on { background: rgb(79 209 176 / .18); color: var(--ivory); }
+.len:disabled { cursor: default; opacity: .5; }
+.btn { display: block; margin: 16px auto 0; min-height: 56px; min-width: 180px; padding: 0 32px; border: 1px solid var(--accent); border-radius: 999px; cursor: pointer; font-size: 19px; }
+.btn.main { background: var(--accent); color: #0d1714; font-weight: 600; }
+.btn.stop { background: none; color: var(--ivory); border-color: var(--line); }
+
+/* 5)·6) 쓰는 법 · 설정 창: 화면 가운데 뜨는 창 (폰에서는 아래에서 올라오는 시트) */
+dialog {
+  width: min(480px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--line); border-radius: 20px;
+  background: #1a1e21; color: var(--ivory); box-shadow: 0 20px 60px rgb(0 0 0 / .5);
+}
+dialog::backdrop { background: rgb(0 0 0 / .55); }
+dialog h2 { margin: 0 0 8px; font-size: 22px; }
+dialog ol { margin: 12px 0 8px; padding-left: 22px; }
+dialog li { margin-bottom: 8px; }
+dialog p, .label small { color: var(--muted); font-size: 15px; }
+dialog p { margin: 0; }
+dialog .close { margin-top: 20px; width: 100%; }
+@media (max-width: 520px) {
+  dialog { margin: auto 0 0; width: 100vw; max-width: 100vw; border-radius: 20px 20px 0 0; }   /* 아래에서 올라오는 시트 */
+}
+dialog .label { margin: 16px 0 8px; color: var(--ivory); font-size: 16px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt {
+  display: flex; flex-direction: column; align-items: center; min-height: 56px; padding: 8px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: none; cursor: pointer;
+}
+.opt small { color: var(--muted); font-size: 13px; }
+.opt.on { border-color: var(--accent); background: rgb(79 209 176 / .12); }
+.opt:disabled { opacity: .45; cursor: default; }
+.check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; color: var(--muted); }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* 쓰는 법 세 줄: 동그란 큰 번호 + 짧은 말 */
+.steps { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; }
+.steps li { display: flex; align-items: center; gap: 14px; margin: 0; font-size: 19px; }
+.steps .num {
+  flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+  background: rgb(79 209 176 / .18); color: var(--accent); font-weight: 700;
+}
+.steps small { display: block; color: var(--muted); font-size: 15px; }
+
+/* 진행 막대: 얇고 은은하게 (눈을 감고 있어도 방해되지 않을 만큼) */
+.progress { width: min(320px, 78vw); margin: 14px auto 0; }
+.bar { height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: rgb(79 209 176 / .75); border-radius: 3px; }
+.times { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* 앱으로 설치 버튼: 시작 버튼 아래 작게 */
+.install { display: block; margin: 14px auto 0; min-height: 40px; padding: 0 18px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); cursor: pointer; font-size: 15px; }
+.install:hover { color: var(--ivory); border-color: var(--accent); }
